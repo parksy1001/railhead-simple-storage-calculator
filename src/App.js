@@ -622,7 +622,7 @@ export default function App() {
     fps: 15,
     qual: 'Standard',
     codec: 'H.265',
-    hours: timeConfig.hours + eventConfig.hours,
+    hours: 24,
   });
   const [activeSceneId, setActiveSceneId] = useState('');
   const [showRaidTooltip, setShowRaidTooltip] = useState(false);
@@ -713,12 +713,12 @@ export default function App() {
     setFormBackup(null);
   }, [selectedRecorder]);
 
-  useEffect(() => {
-    setDualConfig(prev => ({
-      ...prev,
-      hours: timeConfig.hours + eventConfig.hours,
-    }));
-  }, [timeConfig.hours, eventConfig.hours]);
+  // useEffect(() => {
+  //   setDualConfig(prev => ({
+  //     ...prev,
+  //     hours: timeConfig.hours + eventConfig.hours,
+  //   }));
+  // }, [timeConfig.hours, eventConfig.hours]);
 
   const totals = useMemo(() => {
     let totalDailyGB = 0;
@@ -1581,9 +1581,14 @@ export default function App() {
                     <div className="col-span-1 px-2">
                       <input
                         type="number"
+                        min={0}
+                        max={24}
                         value={dualConfig.hours}
-                        disabled
-                        className="w-full bg-slate-100 border border-slate-200 rounded-md h-[28px] px-1.5 text-[11px] font-bold text-center"
+                        onChange={e => {
+                          const hours = Math.max(0, Math.min(24, Number(e.target.value)));
+                          setDualConfig(prev => ({ ...prev, hours }));
+                        }}
+                        className="w-full bg-white border border-slate-200 rounded-md h-[28px] px-1.5 text-[11px] font-bold text-center"
                       />
                     </div>
 
