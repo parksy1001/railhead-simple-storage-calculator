@@ -761,6 +761,13 @@ export default function App() {
     };
   }, [cameras, hddSize, hddQty, raidOption, selectedRecorder]);
 
+  const requiredGB = totals.totalDailyGB * targetDays;
+  const requiredTB = requiredGB / 1024;
+
+  const requiredStorageLabel = requiredTB < 1 ? formatStorageSize(requiredTB) : `${requiredTB.toFixed(1)} TB`;
+
+  const storagePercent = totals.usableTB > 0 ? (requiredTB / totals.usableTB) * 100 : null;
+
   const handleNvrChange = e => {
     const model = recorderModels.find(m => m.name === e.target.value);
     if (model) {
@@ -1060,7 +1067,7 @@ export default function App() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">HDD Qty (EA)</label>
+                  <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">SSD Qty (EA)</label>
 
                   <select
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-bold outline-none"
@@ -1144,43 +1151,68 @@ export default function App() {
           <div className="bg-[#F58026] rounded-2xl p-5 text-white shadow-lg space-y-6">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] font-black uppercase text-white opacity-70">Storage Usage (Est.)</span>
+                <span className="flex items-center gap-2 text-sm font-bold text-white/70">
+                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
+                  Storage Usage (Est.)
+                </span>
                 <Database size={14} className="text-white-500 opacity-70" />
               </div>
-              <div className="flex justify-between items-center mb-2">
+              <div className="flex items-end justify-between gap-2 mb-2">
                 <div>
-                  <p className="text-xl font-bold text-white">
-                    {((totals.totalDailyGB * targetDays) / 1024).toFixed(1)}
-                    <span className="ml-1 text-xs font-normal opacity-70">TB Required</span>
+                  <p className="pt-4 whitespace-nowrap text-sm font-bold text-white">
+                    <span className="relative">
+                      <span className="absolute bottom-full left-0 mb-0.5 text-[9px] font-medium text-white/70">
+                        Required
+                      </span>
+                      <span className="text-lg">{requiredStorageLabel.split(' ')[0]}</span>{' '}
+                      {requiredStorageLabel.split(' ')[1]}
+                    </span>
+                    {' / '}
+                    <span className="relative">
+                      <span className="absolute bottom-full left-0 mb-0.5 text-[9px] font-medium text-white/70">
+                        Usable
+                      </span>
+                      <span className="text-lg">{formatStorageSize(totals.usableTB).split(' ')[0]}</span>{' '}
+                      {formatStorageSize(totals.usableTB).split(' ')[1]}
+                    </span>
                   </p>
-                  <p className="mt-0.5 text-[10px] font-medium text-white/60">
-                    {' '}
-                    ≈ <span className="font-black text-white/90">
-                      {(totals.totalDailyGB * targetDays).toFixed(0)}
-                    </span>{' '}
-                    GB
-                  </p>
+                  {/* {requiredTB >= 1 && (
+                    <p className="mt-0.5 text-[10px] font-medium text-white/70">≈ {requiredGB.toFixed(0)} GB</p>
+                  )} */}
                 </div>
-                <p className="text-[10px] font-bold text-white opacity-70">Target {targetDays}D</p>
+
+                <div className="shrink-0 text-right">
+                  <p className="text-[10px] font-bold text-white/70">
+                    {storagePercent === null ? '—' : `${storagePercent.toFixed(0)}%`}
+                  </p>
+                  {/* <p className="text-[10px] font-bold text-white/70">Target {targetDays}D</p> */}
+                </div>
               </div>
               <div className="w-full bg-white/[0.35] h-1.5 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-500 ring-1 ring-inset ${totals.estimatedDays < targetDays ? 'bg-rose-300 ring-rose-600' : 'bg-emerald-300 ring-emerald-600'}`}
-                  style={{
-                    width: `${Math.min(100, ((totals.totalDailyGB * targetDays) / 1024 / totals.usableTB) * 100)}%`,
-                  }}
+                  style={{ width: `${Math.min(100, storagePercent ?? 0)}%` }}
                 ></div>
               </div>
+              <p className="mt-1 text-left text-[10px] font-bold text-white/70">
+                Target: {targetDays} {Number(targetDays) === 1 ? 'day' : 'days'}
+              </p>
             </div>
 
-            <div>
+            <div className="relative before:absolute before:inset-x-0 before:-top-3 before:h-px before:bg-white/30 before:content-['']">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] font-black uppercase text-white opacity-70">Bandwidth Load</span>
+                <span className="flex items-center gap-2 text-sm font-bold text-white/70">
+                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
+                  Bandwidth Load
+                </span>
                 <TrendingUp size={14} className="text-amber-500" />
               </div>
               <div className="flex justify-between items-end mb-2">
-                <p className="text-xl font-bold font-white">
-                  {totals.maxThroughputMbps.toFixed(0)} <span className="text-xs font-normal opacity-70">Mbps</span>
+                <p className="text-sm font-bold text-white">
+                  <span className="text-lg">{totals.maxThroughputMbps.toFixed(0)}</span>
+                  {' Mbps / '}
+                  <span className="text-lg">{selectedRecorder.maxMbps}</span>
+                  {' Mbps'}
                 </p>
                 <p className="text-[10px] font-bold text-white opacity-70">
                   {((totals.maxThroughputMbps / selectedRecorder.maxMbps) * 100).toFixed(0)}%
