@@ -33,6 +33,7 @@ import {
   Edit2,
   Save,
   TrendingUp,
+  LayoutGrid,
 } from 'lucide-react';
 
 const SHOW_EVENT_CONFIG = false;
@@ -815,7 +816,9 @@ export default function App() {
       : totals.totalCh + camQty;
 
     if (capacityLimit > selectedRecorder.ch) {
-      alert('Cannot add cameras because the NVR channel limit has been exceeded.');
+      alert(
+        'Unable to add camera.\nThe NVR has reached its maximum channel capacity.\nPlease remove an existing camera before adding a new one.',
+      );
       return;
     }
 
@@ -881,7 +884,7 @@ export default function App() {
 
     if (expectedTotalMbps > selectedRecorder.maxMbps) {
       alert(
-        `Cannot add camera group due to NVR bandwidth limitation.\n\n` +
+        `Unable to add camera group. Adding this group would exceed the NVR bandwidth limit.\n\n` +
           `Expected Throughput: ${expectedTotalMbps.toFixed(0)} Mbps\n` +
           `NVR Limit: ${selectedRecorder.maxMbps} Mbps`,
       );
@@ -981,7 +984,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="hidden md:flex flex-1 justify-center gap-12">
+          <div className="invisible hidden md:flex flex-1 justify-center gap-12">
             <div className="text-center">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">Channels</span>
               <span
@@ -1053,7 +1056,7 @@ export default function App() {
               <div>
                 <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">Recorder Model</label>
                 <select
-                  className="w-full bg-slate-50/50 border border-slate-200 rounded-lg p-2 text-xs font-bold text-black-700 outline-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-black-700 outline-none focus:ring-1 focus:ring-orange-500"
                   value={selectedRecorder.name || '-'}
                   onChange={handleNvrChange}
                 >
@@ -1070,7 +1073,7 @@ export default function App() {
                   <label className="text-[9px] font-black text-slate-400 uppercase mb-1 block">SSD Qty (EA)</label>
 
                   <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-bold outline-none"
+                    className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold outline-none focus:ring-1 focus:ring-orange-500"
                     value={hddQty}
                     onChange={e => setHddQty(Number(e.target.value))}
                   >
@@ -1087,7 +1090,7 @@ export default function App() {
                     <label className="text-[9px] font-black text-slate-400 uppercase">Size (GB/TB)</label>
                   </div>
                   <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-bold outline-none"
+                    className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold outline-none focus:ring-1 focus:ring-orange-500"
                     value={hddSize}
                     onChange={e => setHddSize(Number(e.target.value))}
                   >
@@ -1118,7 +1121,7 @@ export default function App() {
                   </div>
                 )}
                 <select
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-bold outline-none"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold outline-none focus:ring-1 focus:ring-orange-500"
                   value={raidOption}
                   onChange={e => setRaidOption(e.target.value)}
                 >
@@ -1149,6 +1152,45 @@ export default function App() {
 
           {/* Metrics Visualized */}
           <div className="bg-[#F58026] rounded-2xl p-5 text-white shadow-lg space-y-6">
+            {/* Channel Usage */}
+            <div className="relative after:absolute after:inset-x-0 after:-bottom-3 after:h-px after:bg-white/30 after:content-['']">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="flex items-center gap-2 text-sm font-bold text-white/70">
+                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
+                  Channel Usage
+                </span>
+                <LayoutGrid size={14} className="text-white" aria-hidden="true" />
+              </div>
+
+              <div className="mb-2 flex items-end justify-between gap-2">
+                <p className="text-sm font-bold text-white">
+                  <span className="text-lg">{totals.totalCh}</span>
+                  {' / '}
+                  <span className="text-lg">{selectedRecorder.ch}</span>
+                  {' Channels'}
+                </p>
+                <p className="text-[10px] font-bold text-white/70">
+                  {selectedRecorder.ch > 0 ? `${Math.round((totals.totalCh / selectedRecorder.ch) * 100)}%` : '—'}
+                </p>
+              </div>
+
+              <div aria-hidden="true" className="flex gap-px">
+                {Array.from({ length: selectedRecorder.ch }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`h-1.5 min-w-0 flex-1 rounded-full ${
+                      index < totals.totalCh ? 'bg-blue-300 ring-1 ring-inset ring-blue-600' : 'bg-orange-200'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <p className="mt-1 text-[10px] font-bold text-white/70">
+                {Math.max(0, selectedRecorder.ch - totals.totalCh)}{' '}
+                {selectedRecorder.ch - totals.totalCh === 1 ? 'channel' : 'channels'} available
+              </p>
+            </div>
+
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="flex items-center gap-2 text-sm font-bold text-white/70">
@@ -1233,7 +1275,7 @@ export default function App() {
         {/* Right: Camera Management */}
         <div className="lg:col-span-9 space-y-6">
           <section
-            className={`bg-white rounded-2xl p-6 shadow-sm border transition-all duration-300 ${editingId ? 'border-blue-400 ring-2 ring-blue-500/10' : 'border-slate-200'}`}
+            className={`bg-white rounded-2xl p-6 shadow-sm border-2 transition-all duration-300 ${editingId ? 'border-blue-400 ring-2 ring-blue-500/10' : 'border-orange-200'}`}
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
@@ -1257,12 +1299,12 @@ export default function App() {
                     placeholder="Enter group title"
                     value={groupTitle}
                     onChange={e => setGroupTitle(e.target.value)}
-                    className="w-36 bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-[10px] font-bold text-slate-500 outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-36 bg-white border border-slate-200 rounded-md px-2 py-1 text-[10px] font-bold text-black outline-none focus:ring-1 focus:ring-orange-500"
                   />
                 </div>
               </div>
 
-              <div className="ml-4 flex items-center gap-2 bg-slate-50 p-1 rounded-xl border border-slate-200">
+              <div className="ml-4 flex items-center gap-2 white p-1 rounded-xl border border-slate-200 focus-within:border-orange-500 focus-within:ring-0.5 focus-within:ring-orange-500">
                 <div className="flex items-center gap-2 px-3 py-1.5">
                   <span className="text-[9px] font-black text-slate-400 uppercase">Camera</span>
                   <select
@@ -1356,8 +1398,11 @@ export default function App() {
                 </div>
                 <div className="col-span-2 px-2">
                   <select
-                    className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
-                    value={timeConfig.codec}
+                    className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                      editingId
+                        ? 'focus:border-blue-500 focus:ring-blue-500'
+                        : 'focus:border-orange-500 focus:ring-orange-500'
+                    }`}
                     onChange={e => setTimeConfig({ ...timeConfig, codec: e.target.value })}
                   >
                     <option>H.265</option>
@@ -1366,7 +1411,11 @@ export default function App() {
                 </div>
                 <div className="col-span-3 px-2">
                   <select
-                    className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
+                    className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                      editingId
+                        ? 'focus:border-blue-500 focus:ring-blue-500'
+                        : 'focus:border-orange-500 focus:ring-orange-500'
+                    }`}
                     value={timeConfig.res?.value}
                     onChange={e => {
                       const selected = cameraTypes[camType].find(r => r.value === e.target.value);
@@ -1382,8 +1431,11 @@ export default function App() {
                 </div>
                 <div className="col-span-1 px-2">
                   <select
-                    className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
-                    value={timeConfig.fps}
+                    className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                      editingId
+                        ? 'focus:border-blue-500 focus:ring-blue-500'
+                        : 'focus:border-orange-500 focus:ring-orange-500'
+                    }`}
                     onChange={e => setTimeConfig({ ...timeConfig, fps: Number(e.target.value) })}
                   >
                     {getFpsOptions(selectedRecorder).map(fps => (
@@ -1395,7 +1447,11 @@ export default function App() {
                 </div>
                 <div className="col-span-2 px-2">
                   <select
-                    className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
+                    className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                      editingId
+                        ? 'focus:border-blue-500 focus:ring-blue-500'
+                        : 'focus:border-orange-500 focus:ring-orange-500'
+                    }`}
                     value={timeConfig.qual}
                     onChange={e => setTimeConfig({ ...timeConfig, qual: e.target.value })}
                   >
@@ -1413,26 +1469,18 @@ export default function App() {
                     max={24 - eventConfig.hours}
                     value={timeConfig.hours}
                     onChange={e => {
+                      e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
                       const v = Number(e.target.value);
                       setTimeConfig({
                         ...timeConfig,
                         hours: Math.min(v, 24 - eventConfig.hours),
                       });
                     }}
-                    className="
-    w-full
-    bg-white
-    border border-slate-200
-    rounded-md
-    h-[28px]
-    px-1.5
-    text-[11px]
-    font-bold
-    text-center
-    leading-none
-    focus:outline-none
-    focus:ring-1 focus:ring-blue-500
-  "
+                    className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                      editingId
+                        ? 'focus:border-blue-500 focus:ring-blue-500'
+                        : 'focus:border-orange-500 focus:ring-orange-500'
+                    }`}
                   />
                 </div>
                 <div className="col-span-1 text-right">
@@ -1509,6 +1557,7 @@ export default function App() {
                       max={24 - timeConfig.hours}
                       value={eventConfig.hours}
                       onChange={e => {
+                        e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
                         const v = Number(e.target.value);
                         setEventConfig({
                           ...eventConfig,
@@ -1550,7 +1599,11 @@ export default function App() {
 
                     <div className="col-span-2 px-2">
                       <select
-                        className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
+                        className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                          editingId
+                            ? 'focus:border-blue-500 focus:ring-blue-500'
+                            : 'focus:border-orange-500 focus:ring-orange-500'
+                        }`}
                         value={dualConfig.codec}
                         onChange={e => setDualConfig({ ...dualConfig, codec: e.target.value })}
                       >
@@ -1561,7 +1614,11 @@ export default function App() {
 
                     <div className="col-span-3 px-2">
                       <select
-                        className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
+                        className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                          editingId
+                            ? 'focus:border-blue-500 focus:ring-blue-500'
+                            : 'focus:border-orange-500 focus:ring-orange-500'
+                        }`}
                         value={dualConfig.res?.value}
                         onChange={e => {
                           const selected = cameraTypes[camType].find(r => r.value === e.target.value);
@@ -1582,7 +1639,11 @@ export default function App() {
 
                     <div className="col-span-1 px-2">
                       <select
-                        className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
+                        className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                          editingId
+                            ? 'focus:border-blue-500 focus:ring-blue-500'
+                            : 'focus:border-orange-500 focus:ring-orange-500'
+                        }`}
                         value={dualConfig.fps}
                         onChange={e => setDualConfig({ ...dualConfig, fps: Number(e.target.value) })}
                       >
@@ -1596,7 +1657,11 @@ export default function App() {
 
                     <div className="col-span-2 px-2">
                       <select
-                        className="w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center"
+                        className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                          editingId
+                            ? 'focus:border-blue-500 focus:ring-blue-500'
+                            : 'focus:border-orange-500 focus:ring-orange-500'
+                        }`}
                         value={dualConfig.qual}
                         onChange={e => setDualConfig({ ...dualConfig, qual: e.target.value })}
                       >
@@ -1617,10 +1682,15 @@ export default function App() {
                         max={24}
                         value={dualConfig.hours}
                         onChange={e => {
+                          e.target.value = e.target.value.replace(/^0+(?=\d)/, '');
                           const hours = Math.max(0, Math.min(24, Number(e.target.value)));
                           setDualConfig(prev => ({ ...prev, hours }));
                         }}
-                        className="w-full bg-white border border-slate-200 rounded-md h-[28px] px-1.5 text-[11px] font-bold text-center"
+                        className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
+                          editingId
+                            ? 'focus:border-blue-500 focus:ring-blue-500'
+                            : 'focus:border-orange-500 focus:ring-orange-500'
+                        }`}
                       />
                     </div>
 
@@ -1637,7 +1707,11 @@ export default function App() {
             <div className="flex gap-3">
               <button
                 onClick={handleAddOrUpdateCamera}
-                className={`flex-1 py-3.5 rounded-xl font-black text-xs tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 uppercase ${editingId ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-[#F58026] hover:bg-[#D96F1F] text-white'}`}
+                className={`flex-1 py-3.5 rounded-xl font-black text-xs tracking-widest transition-colors flex items-center justify-center gap-2 uppercase ${
+                  editingId
+                    ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg'
+                    : 'bg-orange-100 border border-orange-300 text-orange-800 hover:bg-orange-200'
+                }`}
               >
                 {editingId ? (
                   <>
@@ -1662,15 +1736,15 @@ export default function App() {
 
           {/* Deployed Groups Section */}
           <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="px-6 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Deployed Groups</span>
+            <div className="px-6 py-3 border-b border-slate-100 flex items-center justify-between bg-[#F58026]">
+              <span className="text-[9px] font-black uppercase tracking-widest text-white">Deployed Groups</span>
 
               <div className="flex items-center gap-2 text-[10px] font-black">
-                <span className="text-back-600">{cameras.length} Groups</span>
-                <span className="text-slate-300">·</span>
-                <span className="text-slate-700">
+                <span className="text-white">{cameras.length} Groups</span>
+                <span className="text-white">·</span>
+                <span className="text-white">
                   {totals.totalDailyGB.toFixed(1)} GB
-                  <span className="text-[8px] text-slate-400 font-bold ml-1">/ Day</span>
+                  <span className="text-[8px] text-white font-bold ml-1">/ Day</span>
                 </span>
               </div>
             </div>
@@ -1710,7 +1784,7 @@ export default function App() {
                   >
                     <div className="flex items-center gap-4">
                       <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center ${isEditing ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'}`}
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center ${isEditing ? 'bg-blue-100 text-blue-600' : 'bg-orange-100 text-orange-700'}`}
                       >
                         <Layers size={18} />
                       </div>
@@ -1728,7 +1802,9 @@ export default function App() {
                             <span className="text-[9px] font-bold text-orange-600 mt-0.5">- Use Intelligent Codec</span>
                           )}
                         </p>
-                        <div className="mt-2 border border-slate-100 rounded-lg bg-slate-50 px-3 py-2">
+                        <div
+                          className={`mt-2 border border-slate-100 rounded-lg px-3 py-2 ${isEditing ? 'bg-blue-50' : 'bg-orange-50'}`}
+                        >
                           {/* Header */}
                           <div className="grid grid-cols-12 text-[8px] font-black text-slate-400 uppercase mb-1">
                             <div className="col-span-1">Rec</div>
