@@ -1431,6 +1431,7 @@ export default function App() {
                 </div>
                 <div className="col-span-1 px-2">
                   <select
+                    value={timeConfig.fps}
                     className={`w-full bg-white border border-slate-200 rounded-md py-1 px-1.5 text-[11px] font-bold text-center focus:outline-none focus:ring-[0.5px] ${
                       editingId
                         ? 'focus:border-blue-500 focus:ring-blue-500'
