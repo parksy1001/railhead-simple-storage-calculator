@@ -979,7 +979,7 @@ export default function App() {
               <Server size={16} />
             </div>
             <div>
-              <p className="text-[9px] font-black text-slate-600 uppercase leading-none mb-1">Active Recorder</p>
+              <p className="text-[9px] font-black text-orange-6nn00 uppercase leading-none mb-1">Active Recorder</p>
               <h1 className="text-sm font-black text-slate-800 leading-none">{selectedRecorder.name || '-'}</h1>
             </div>
           </div>
@@ -1151,15 +1151,15 @@ export default function App() {
           </section>
 
           {/* Metrics Visualized */}
-          <div className="bg-[#F58026] rounded-2xl p-5 text-white shadow-lg space-y-6">
+          <div className="bg-[#F58026] rounded-2xl p-5 text-white shadow-lg space-y-9">
             {/* Channel Usage */}
-            <div className="relative after:absolute after:inset-x-0 after:-bottom-3 after:h-px after:bg-white/30 after:content-['']">
+            <div className="relative after:absolute after:inset-x-0 after:-bottom-5 after:h-px after:bg-white/30 after:content-['']">
               <div className="mb-2 flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-bold text-white/70">
+                <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-60">
                   <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
                   Channel Usage
                 </span>
-                <LayoutGrid size={14} className="text-white" aria-hidden="true" />
+                <LayoutGrid size={14} className="text-white opacity-60" aria-hidden="true" />
               </div>
 
               <div className="mb-2 flex items-end justify-between gap-2">
@@ -1169,7 +1169,7 @@ export default function App() {
                   <span className="text-lg">{selectedRecorder.ch}</span>
                   {' Channels'}
                 </p>
-                <p className="text-[10px] font-bold text-white/70">
+                <p className="text-[10px] font-bold text-white">
                   {selectedRecorder.ch > 0 ? `${Math.round((totals.totalCh / selectedRecorder.ch) * 100)}%` : '—'}
                 </p>
               </div>
@@ -1179,13 +1179,13 @@ export default function App() {
                   <span
                     key={index}
                     className={`h-1.5 min-w-0 flex-1 rounded-full ${
-                      index < totals.totalCh ? 'bg-blue-300 ring-1 ring-inset ring-blue-600' : 'bg-orange-200'
+                      index < totals.totalCh ? 'bg-[#00858C]' : 'bg-white opacity-40'
                     }`}
                   />
                 ))}
               </div>
 
-              <p className="mt-1 text-[10px] font-bold text-white/70">
+              <p className="mt-1 text-[10px] font-bold text-white">
                 {Math.max(0, selectedRecorder.ch - totals.totalCh)}{' '}
                 {selectedRecorder.ch - totals.totalCh === 1 ? 'channel' : 'channels'} available
               </p>
@@ -1193,17 +1193,17 @@ export default function App() {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="flex items-center gap-2 text-sm font-bold text-white/70">
-                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
+                <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-60">
+                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/60" />
                   Storage Usage (Est.)
                 </span>
-                <Database size={14} className="text-white-500 opacity-70" />
+                <Database size={14} className="text-white-500 opacity-60" />
               </div>
               <div className="flex items-end justify-between gap-2 mb-2">
                 <div>
                   <p className="pt-4 whitespace-nowrap text-sm font-bold text-white">
                     <span className="relative">
-                      <span className="absolute bottom-full left-0 mb-0.5 text-[9px] font-medium text-white/70">
+                      <span className="absolute bottom-full left-0 mb-0.5 text-[9px] font-medium text-white">
                         Required
                       </span>
                       <span className="text-lg">{requiredStorageLabel.split(' ')[0]}</span>{' '}
@@ -1211,7 +1211,7 @@ export default function App() {
                     </span>
                     {' / '}
                     <span className="relative">
-                      <span className="absolute bottom-full left-0 mb-0.5 text-[9px] font-medium text-white/70">
+                      <span className="absolute bottom-full left-0 mb-0.5 text-[9px] font-medium text-white">
                         Usable
                       </span>
                       <span className="text-lg">{formatStorageSize(totals.usableTB).split(' ')[0]}</span>{' '}
@@ -1224,7 +1224,7 @@ export default function App() {
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="text-[10px] font-bold text-white/70">
+                  <p className="text-[10px] font-bold text-white">
                     {storagePercent === null ? '—' : `${storagePercent.toFixed(0)}%`}
                   </p>
                   {/* <p className="text-[10px] font-bold text-white/70">Target {targetDays}D</p> */}
@@ -1232,37 +1232,51 @@ export default function App() {
               </div>
               <div className="w-full bg-white/[0.35] h-1.5 rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-500 ring-1 ring-inset ${totals.estimatedDays < targetDays ? 'bg-rose-300 ring-rose-600' : 'bg-emerald-300 ring-emerald-600'}`}
+                  className={`h-full transition-all duration-500  ${totals.estimatedDays < targetDays ? 'bg-[#D92350]' : 'bg-[#00858C]'}`}
                   style={{ width: `${Math.min(100, storagePercent ?? 0)}%` }}
                 ></div>
               </div>
-              <p className="mt-1 text-left text-[10px] font-bold text-white/70">
-                Target: {targetDays} {Number(targetDays) === 1 ? 'day' : 'days'}
-              </p>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                {/* Estimated Retention */}
+                <p className="text-[10px] font-medium text-white">
+                  Est. Retention:{' '}
+                  <span className={`font-bold ${totals.estimatedDays < targetDays ? 'text-[#D92350]' : 'text-white'}`}>
+                    {totals.estimatedDays.toFixed(0)} {totals.estimatedDays.toFixed(0) === '1' ? 'day' : 'days'}
+                  </span>
+                </p>
+
+                {/* Target Retention */}
+                <p className="text-[10px] font-medium text-white">
+                  Target:{' '}
+                  <span className="font-bold">
+                    {targetDays} {Number(targetDays) === 1 ? 'day' : 'days'}
+                  </span>
+                </p>
+              </div>
             </div>
 
-            <div className="relative before:absolute before:inset-x-0 before:-top-3 before:h-px before:bg-white/30 before:content-['']">
+            <div className="relative before:absolute before:inset-x-0 before:-top-5 before:h-px before:bg-white/30 before:content-['']">
               <div className="flex items-center justify-between mb-2">
-                <span className="flex items-center gap-2 text-sm font-bold text-white/70">
-                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
+                <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-60">
+                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/60" />
                   Bandwidth Load
                 </span>
-                <TrendingUp size={14} className="text-amber-500" />
+                <TrendingUp size={14} className="text-white/60" />
               </div>
               <div className="flex justify-between items-end mb-2">
                 <p className="text-sm font-bold text-white">
                   <span className="text-lg">{totals.maxThroughputMbps.toFixed(0)}</span>
-                  {' Mbps / '}
+                  {' / '}
                   <span className="text-lg">{selectedRecorder.maxMbps}</span>
                   {' Mbps'}
                 </p>
-                <p className="text-[10px] font-bold text-white opacity-70">
+                <p className="text-[10px] font-bold text-white">
                   {((totals.maxThroughputMbps / selectedRecorder.maxMbps) * 100).toFixed(0)}%
                 </p>
               </div>
               <div className="w-full bg-white/[0.35] h-1.5 rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-500 ring-1 ring-inset ${totals.maxThroughputMbps > selectedRecorder.maxMbps ? 'bg-rose-300 ring-rose-600' : 'bg-blue-300 ring-blue-600'}`}
+                  className={`h-full transition-all duration-500 ring-1 ring-inset ${totals.maxThroughputMbps > selectedRecorder.maxMbps ? 'bg-[#D92350]' : 'bg-[#00858C]'}`}
                   style={{
                     width: `${Math.min(100, (totals.maxThroughputMbps / selectedRecorder.maxMbps) * 100)}%`,
                   }}
@@ -1275,7 +1289,7 @@ export default function App() {
         {/* Right: Camera Management */}
         <div className="lg:col-span-9 space-y-6">
           <section
-            className={`bg-white rounded-2xl p-6 shadow-sm border-2 transition-all duration-300 ${editingId ? 'border-blue-400 ring-2 ring-blue-500/10' : 'border-orange-200'}`}
+            className={`bg-white rounded-2xl p-6 shadow-sm border-2 transition-all duration-300 ${editingId ? 'border-blue-400 ring-2 ring-blue-500/10' : 'border-orange-300'}`}
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
@@ -1736,7 +1750,7 @@ export default function App() {
           </section>
 
           {/* Deployed Groups Section */}
-          <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <section className="bg-white rounded-2xl shadow-sm border-2 border-orange-300 overflow-hidden ">
             <div className="px-6 py-3 border-b border-slate-100 flex items-center justify-between bg-[#F58026]">
               <span className="text-[9px] font-black uppercase tracking-widest text-white">Deployed Groups</span>
 
@@ -1785,7 +1799,7 @@ export default function App() {
                   >
                     <div className="flex items-center gap-4">
                       <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center ${isEditing ? 'bg-blue-100 text-blue-600' : 'bg-orange-100 text-orange-700'}`}
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center ${isEditing ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'}`}
                       >
                         <Layers size={18} />
                       </div>
@@ -1803,9 +1817,7 @@ export default function App() {
                             <span className="text-[9px] font-bold text-orange-600 mt-0.5">- Use Intelligent Codec</span>
                           )}
                         </p>
-                        <div
-                          className={`mt-2 border border-slate-100 rounded-lg px-3 py-2 ${isEditing ? 'bg-blue-50' : 'bg-orange-50'}`}
-                        >
+                        <div className="mt-2 border border-slate-100 rounded-lg bg-slate-50 px-3 py-2">
                           {/* Header */}
                           <div className="grid grid-cols-12 text-[8px] font-black text-slate-400 uppercase mb-1">
                             <div className="col-span-1">Rec</div>
