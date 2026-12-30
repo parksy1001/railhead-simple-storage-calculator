@@ -34,6 +34,7 @@ import {
   Save,
   TrendingUp,
   LayoutGrid,
+  CalendarDays,
 } from 'lucide-react';
 
 const SHOW_EVENT_CONFIG = false;
@@ -1019,27 +1020,6 @@ export default function App() {
           >
             Export PDF
           </button>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-4 bg-[#F58026] text-white px-4 py-1.5 rounded-lg shadow-md">
-              <div className="text-center">
-                <p className="text-[8px] font-bold text-white uppercase opacity-50">Est. Retention</p>
-                <p
-                  className={`text-sm font-black ${totals.estimatedDays < targetDays ? 'text-rose-600' : 'text-white'}`}
-                >
-                  {totals.estimatedDays.toFixed(0)}{' '}
-                  <span className="text-[9px] font-normal text-white opacity-50">Days</span>
-                </p>
-              </div>
-              <div className="w-px h-6 bg-slate-700"></div>
-              <div className="text-center">
-                <p className="text-[8px] font-bold text-white uppercase opacity-50">Target</p>
-                <p className="text-sm font-black">
-                  {targetDays} <span className="text-[9px] font-normal opacity-50">Days</span>
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1153,7 +1133,7 @@ export default function App() {
           {/* Metrics Visualized */}
           <div className="bg-[#F58026] rounded-2xl p-5 text-white shadow-lg space-y-9">
             {/* Channel Usage */}
-            <div className="relative after:absolute after:inset-x-0 after:-bottom-5 after:h-px after:bg-white/30 after:content-['']">
+            <div>
               <div className="mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-60">
                   <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
@@ -1191,7 +1171,38 @@ export default function App() {
               </p>
             </div>
 
-            <div>
+            {/* Bandwidth Load */}
+            <div className="relative before:absolute before:inset-x-0 before:-top-5 before:h-px before:bg-white/30 before:content-['']">
+              <div className="flex items-center justify-between mb-2">
+                <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-60">
+                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/60" />
+                  Bandwidth Load
+                </span>
+                <TrendingUp size={14} className="text-white/60" />
+              </div>
+              <div className="flex justify-between items-end mb-2">
+                <p className="text-sm font-bold text-white">
+                  <span className="text-lg">{totals.maxThroughputMbps.toFixed(0)}</span>
+                  {' / '}
+                  <span className="text-lg">{selectedRecorder.maxMbps}</span>
+                  {' Mbps'}
+                </p>
+                <p className="text-[10px] font-bold text-white">
+                  {((totals.maxThroughputMbps / selectedRecorder.maxMbps) * 100).toFixed(0)}%
+                </p>
+              </div>
+              <div className="w-full bg-white/[0.35] h-1.5 rounded-full overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-500 ring-1 ring-inset ${totals.maxThroughputMbps > selectedRecorder.maxMbps ? 'bg-[#D92350]' : 'bg-[#00858C]'}`}
+                  style={{
+                    width: `${Math.min(100, (totals.maxThroughputMbps / selectedRecorder.maxMbps) * 100)}%`,
+                  }}
+                ></div>
+              </div>
+            </div>
+
+            {/* Storage Usage */}
+            <div className="relative before:absolute before:inset-x-0 before:-top-5 before:h-px before:bg-white/30 before:content-['']">
               <div className="flex items-center justify-between mb-2">
                 <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-60">
                   <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/60" />
@@ -1236,52 +1247,38 @@ export default function App() {
                   style={{ width: `${Math.min(100, storagePercent ?? 0)}%` }}
                 ></div>
               </div>
-              <div className="mt-1 flex items-center justify-between gap-2">
-                {/* Estimated Retention */}
-                <p className="text-[10px] font-medium text-white">
-                  Est. Retention:{' '}
-                  <span className={`font-bold ${totals.estimatedDays < targetDays ? 'text-[#D92350]' : 'text-white'}`}>
-                    {totals.estimatedDays.toFixed(0)} {totals.estimatedDays.toFixed(0) === '1' ? 'day' : 'days'}
-                  </span>
-                </p>
-
-                {/* Target Retention */}
-                <p className="text-[10px] font-medium text-white">
-                  Target:{' '}
-                  <span className="font-bold">
-                    {targetDays} {Number(targetDays) === 1 ? 'day' : 'days'}
-                  </span>
-                </p>
-              </div>
+              <p className="mt-1 text-[10px] font-bold text-white">
+                Target: {targetDays} {Number(targetDays) === 1 ? 'day' : 'days'}
+              </p>
             </div>
 
+            {/* Est. Retention */}
             <div className="relative before:absolute before:inset-x-0 before:-top-5 before:h-px before:bg-white/30 before:content-['']">
-              <div className="flex items-center justify-between mb-2">
-                <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-60">
-                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/60" />
-                  Bandwidth Load
+              <div className="mb-2 flex items-center justify-between">
+                <span className="flex items-center gap-2 text-[10px] font-black uppercase text-white opacity-80">
+                  <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-white/70" />
+                  Est. Retention
                 </span>
-                <TrendingUp size={14} className="text-white/60" />
+                <CalendarDays size={14} className="text-white/80" aria-hidden="true" />
               </div>
-              <div className="flex justify-between items-end mb-2">
-                <p className="text-sm font-bold text-white">
-                  <span className="text-lg">{totals.maxThroughputMbps.toFixed(0)}</span>
-                  {' / '}
-                  <span className="text-lg">{selectedRecorder.maxMbps}</span>
-                  {' Mbps'}
-                </p>
-                <p className="text-[10px] font-bold text-white">
-                  {((totals.maxThroughputMbps / selectedRecorder.maxMbps) * 100).toFixed(0)}%
-                </p>
-              </div>
-              <div className="w-full bg-white/[0.35] h-1.5 rounded-full overflow-hidden">
-                <div
-                  className={`h-full transition-all duration-500 ring-1 ring-inset ${totals.maxThroughputMbps > selectedRecorder.maxMbps ? 'bg-[#D92350]' : 'bg-[#00858C]'}`}
-                  style={{
-                    width: `${Math.min(100, (totals.maxThroughputMbps / selectedRecorder.maxMbps) * 100)}%`,
-                  }}
-                ></div>
-              </div>
+              {totals.totalDailyGB > 0 && totals.usableTB > 0 ? (
+                <>
+                  <span className={`inline-block rounded-md text-lg font-black text-white`}>
+                    {totals.estimatedDays < 1
+                      ? 'Less than 1 day'
+                      : `${totals.estimatedDays.toFixed(0)} ${totals.estimatedDays.toFixed(0) === '1' ? 'Day' : 'Days'}`}
+                  </span>
+                  <p className="mt-1 text-[10px] font-medium text-white">
+                    {formatStorageSize(totals.usableTB)} will be full in{' '}
+                    {totals.estimatedDays < 1
+                      ? 'less than 1 day'
+                      : `approximately ${totals.estimatedDays.toFixed(0)} ${totals.estimatedDays.toFixed(0) === '1' ? 'day' : 'days'}`}
+                    .
+                  </p>
+                </>
+              ) : (
+                <span className="text-lg font-black">—</span>
+              )}
             </div>
           </div>
         </div>
